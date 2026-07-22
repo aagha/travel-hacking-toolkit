@@ -24,7 +24,7 @@ Thumbs.db
 .vscode/
 
 # Runtime state
-logs/
+logs/biz-monitor.log
 data/biz-monitor-state.json
 state.json
 
