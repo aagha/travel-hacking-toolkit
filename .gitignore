@@ -30,3 +30,6 @@ state.json
 
 # Pi agent
 .pi/
+
+# Trip logs (trip-log skill) — local only
+trips/logs/
