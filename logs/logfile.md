@@ -48,3 +48,10 @@
 ### ~13:45 -- direct-only search default added to CLAUDE.md
 - New `## Search Defaults` section above `## Reward Programs`: direct only by default, `only_direct_flights=true` on every Seats.aero call, connections offered only as a labelled fallback after stating no nonstop exists; one-way by default on same-day and domestic queries; seats.aero cache age stated per row on same-day travel.
 - Reason: the BUR-SFO and BUR-OAK searches both returned connections mixed into the same table (Qantas via LAX, Alaska via SEA) and none were wanted.
+
+### ~16:50 -- seats.aero key moved out of .bashrc, website access abandoned
+- `SEATS_AERO_API_KEY` removed from `~/.bashrc:283` at request. Backup: `.archive/bashrc-20261030-164257-pre-seats-key-removal` (workspace archive). `.bashrc` now has 0 references and passes `bash -n`.
+- The value is identical to `projects/travel/.env:5` (sha256 prefix `a1d63fc2501c`, 31 chars, `pro_` prefix), so that `.env` is now the only copy. New shells no longer inherit the key; calls must `set -a; . ./.env`.
+- Confirmed on the Partner API that `only_direct_flights=true` works on this Pro key (7 rows -> 4, dropping the connecting Alaska, American and Qantas space). The direct filter is a schema parameter, not a separately sold feature; the API key itself is the Pro entitlement.
+- Website login through a fresh `--profile` agent-browser session hit a Cloudflare block on seats.aero/login. Fingerprint block, not an IP ban: plain `curl` to seats.aero returned 200 at the same time and the API answered 200. The 54M profile was moved to `.archive/agent-browser-profile-seats-20261030`. Rule adopted: the Partner API is the only way to touch seats.aero from here.
+- `POST /partnerapi/live` is refused for a Pro key ("requires a commercial agreement"), so same-day award data is always cached, 3h to 2d old in this session's results.
