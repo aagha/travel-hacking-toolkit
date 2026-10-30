@@ -17,3 +17,12 @@
 - Resolution: both sides had only **appended** rules and neither removed any, so both blocks are kept -- HEAD's biz-monitor runtime state (`logs/biz-monitor.log`, `data/biz-monitor-state.json`, `state.json`) and `.pi/`, plus upstream's `trips/logs/`. CRLF line endings preserved, so the diff is the rules themselves
 - Merge commit `6d3ad20`. Brings in the trip-log skill, the gardening skill, Atmos/Qantas/ANA partner-award data with 7 new sweet spots, decision sequences in points-valuations and transfer-bonuses, and the MCP guardrail fix in fallback-and-resilience
 - Branch is now ahead of `origin/main` by 3, behind 0. **Not pushed**: `origin` is `borski/travel-hacking-toolkit` (upstream's own repo, not a fork), so publishing the 3 local commits needs write access there or a fork plus a PR. Untested and not attempted
+
+## 20261030
+
+### ~09:10 -- Toolkit wired into pi
+- `pi` cannot use this repo's plugin install commands (`/plugin marketplace add` and `codex plugin marketplace add` are Claude Code / Codex only). Wired it by hand instead.
+- `.pi/settings.json` fixed: `skills: ["skills"]` resolved from the `.pi/` directory, so it pointed at a folder that does not exist. Now `["../skills"]`, which loads all 48 skills when pi runs inside `projects/travel/`.
+- `.pi/mcp.json` added: skiplagged, kiwi, trivago, ferryhopper (HTTP), airbnb (npx stdio). All 5 connect, 23 tools, exposed through codemode so they cost little context. LiteAPI left out, needs a key.
+- Verified Seats Aero: `GET /partnerapi/routes?source=united` returns 200 with the key already exported in `~/.bashrc`.
+- Limit: 10 skills call `agent-browser`, which is not installed. 7 are Docker-based and need site logins. `.pi/` is gitignored here, so this wiring is local to each machine and must be redone on X1.
