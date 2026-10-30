@@ -37,3 +37,10 @@
 ### ~13:05 -- pi setup written into README, agent-browser added to the KB
 - Added a `## Running this with pi` section to `README.md`: the two `.pi/` files, the skills path fix, the `agent-browser` requirement, and the headless-versus-`--profile Default` note. README is upstream-tracked, so this is another local-only commit and the next `git pull` may conflict on it.
 - KB: new `agent-browser` entry under `### Browser Automation` marked `#installed`, plus a Quick Actions row and a domain-index mention. Approved before writing.
+
+### ~13:30 -- Reward program filter written into CLAUDE.md
+- Aurangzeb confirmed the three transferable currencies: Capital One Venture X (CapOne Miles), Chase Sapphire Preferred (UR), Bilt Rewards. No Amex MR, no Citi TY.
+- New `## Reward Programs: Filter Every Recommendation Through These` section in `CLAUDE.md`, placed before `## Tools at Your Disposal`. Lists each card's reachable programs with transfer ratios, names the programs that are out of play, and lists the shared ground (Aeroplan, Flying Blue, BA, Emirates) so a search starts from reachable programs instead of Seats.aero output.
+- Step 2 of the points proactive behavior now points at that table.
+- Why: the same-day BUR-SFO search surfaced Velocity 8,500-mile space, the cheapest option on the board, and it was not reachable from any card he holds. The filter exists to stop that being presented as a playable option.
+- Commit is local only. `origin` is `borski/travel-hacking-toolkit`, so there is no push here.
