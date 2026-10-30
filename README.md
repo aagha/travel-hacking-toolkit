@@ -6,17 +6,46 @@ Ask your AI to find you a 60,000-mile business class flight to Tokyo. It'll sear
 
 ## Running this with pi
 
-The plugin install commands below are Claude Code and Codex only. pi is wired by hand instead, through an untracked `.pi/` directory in this clone:
+The plugin install commands below are Claude Code and Codex only. pi is wired by hand, through a `.pi/` directory in this clone:
 
-- `.pi/settings.json` sets `"skills": ["../skills"]` -- paths resolve from `.pi/`, so `["skills"]` pointed at a folder that does not exist. All 48 skills load.
-- `.pi/mcp.json` holds the 5 keyless servers: skiplagged, kiwi, trivago, ferryhopper (HTTP) and airbnb (npx stdio). Verified with `pi mcp list`: 23 tools, codemode exposure.
+- `.pi/settings.json` sets `"skills": ["../skills"]` -- paths resolve from `.pi/`, so `["skills"]` points at a folder that does not exist and pi loads no skills.
+- `.pi/mcp.json` holds the 5 keyless servers: skiplagged, kiwi, trivago, ferryhopper (HTTP) and airbnb (npx stdio).
 - Run pi from this folder: `cd projects/travel && pi`.
 
-Two skills shell out to the `agent-browser` CLI: `google-flights` and `seatmaps`. Install it with `npm i -g agent-browser`. It auto-detects the Chrome you already have, so `agent-browser install` and its ~200MB download are usually unnecessary.
+### Prerequisites
 
-Both skills work headless, so WSLg never comes into it. If a site ever needs a real login, use `agent-browser --profile Default` with Chrome closed first.
+| Requirement | Version | Install |
+|---|---|---|
+| Node.js | 24.x | nvm, or the distro package |
+| npm | ships with Node | -- |
+| Python | 3.10+ | distro package; used by `scripts/*.py` skills |
+| Chrome | any current | `google-chrome` or Chromium; `agent-browser` and pi both use it |
+| `agent-browser` | 0.41.0 | `npm i -g agent-browser` |
+| Docker | 20.10+ | only for the 5 stealth skills below |
+| `patchright` | latest | `pip install patchright && patchright install chromium`; only for the stealth skills |
 
-The 5 stealth skills (Southwest, American, Chase, Amex, VRBO, and TicketsAtWork) cannot use agent-browser -- those sites block it and need the bundled Patchright + Docker images.
+**What does not travel between machines.** The `.pi/` files, `skills/` and `README.md` arrive by rsync with the rest of the workspace. A global `npm i -g` does not, so `agent-browser` must be installed on each machine. Neither do Docker images, `pip install` results, or shell-rc exports.
+
+**API keys are per machine.** `SEATS_AERO_API_KEY` (Pro plan) is required for `seats-aero`; without it, award search fails and only the cash-fare MCP servers work. Also read from the environment when present: `DUFFEL_API_KEY_LIVE`, `IGNAV_API_KEY`, `AWARDWALLET_API_KEY` + `AWARDWALLET_USER_ID`, `SERPAPI_API_KEY`, `RAPIDAPI_KEY`, `LITEAPI_API_KEY`. Each is exported in a shell rc, so it is absent on a fresh machine until set there.
+
+### Verify
+
+```bash
+pi mcp list                        # expect skiplagged, kiwi, trivago, ferryhopper, airbnb: connected
+agent-browser doctor               # expect 0 fail; confirms Chrome detection
+agent-browser open https://example.com && agent-browser snapshot -i
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  -H "Partner-Authorization: $SEATS_AERO_API_KEY" \
+  "https://seats.aero/partnerapi/routes?source=united"   # expect 200
+```
+
+### Browsers and logins
+
+Two skills shell out to `agent-browser`: `google-flights` and `seatmaps`. It auto-detects the Chrome already installed, so `agent-browser install` and its ~200MB Chrome-for-Testing download are usually unnecessary.
+
+Both skills work headless, so no display or X server is needed. If a site ever needs a real login, use `agent-browser --profile Default` with Chrome closed first.
+
+The 5 stealth skills (Southwest, American, Chase, Amex, VRBO, TicketsAtWork) cannot use `agent-browser` -- those sites detect and block it. They need Patchright inside their bundled Docker image, plus site credentials supplied at container start.
 
 ## Quick Start
 
