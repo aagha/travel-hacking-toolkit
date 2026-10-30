@@ -44,3 +44,7 @@
 - Step 2 of the points proactive behavior now points at that table.
 - Why: the same-day BUR-SFO search surfaced Velocity 8,500-mile space, the cheapest option on the board, and it was not reachable from any card he holds. The filter exists to stop that being presented as a playable option.
 - Commit is local only. `origin` is `borski/travel-hacking-toolkit`, so there is no push here.
+
+### ~13:45 -- direct-only search default added to CLAUDE.md
+- New `## Search Defaults` section above `## Reward Programs`: direct only by default, `only_direct_flights=true` on every Seats.aero call, connections offered only as a labelled fallback after stating no nonstop exists; one-way by default on same-day and domestic queries; seats.aero cache age stated per row on same-day travel.
+- Reason: the BUR-SFO and BUR-OAK searches both returned connections mixed into the same table (Qantas via LAX, Alaska via SEA) and none were wanted.
