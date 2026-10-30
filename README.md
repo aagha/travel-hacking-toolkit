@@ -4,6 +4,20 @@ AI-powered travel hacking with points, miles, and award flights. Drop-in skills 
 
 Ask your AI to find you a 60,000-mile business class flight to Tokyo. It'll search award availability across 27 mileage programs, compare against cash prices, check your loyalty balances, and tell you the best play.
 
+## Running this with pi
+
+The plugin install commands below are Claude Code and Codex only. pi is wired by hand instead, through an untracked `.pi/` directory in this clone:
+
+- `.pi/settings.json` sets `"skills": ["../skills"]` -- paths resolve from `.pi/`, so `["skills"]` pointed at a folder that does not exist. All 48 skills load.
+- `.pi/mcp.json` holds the 5 keyless servers: skiplagged, kiwi, trivago, ferryhopper (HTTP) and airbnb (npx stdio). Verified with `pi mcp list`: 23 tools, codemode exposure.
+- Run pi from this folder: `cd projects/travel && pi`.
+
+Two skills shell out to the `agent-browser` CLI: `google-flights` and `seatmaps`. Install it with `npm i -g agent-browser`. It auto-detects the Chrome you already have, so `agent-browser install` and its ~200MB download are usually unnecessary.
+
+Both skills work headless, so WSLg never comes into it. If a site ever needs a real login, use `agent-browser --profile Default` with Chrome closed first.
+
+The 5 stealth skills (Southwest, American, Chase, Amex, VRBO, and TicketsAtWork) cannot use agent-browser -- those sites block it and need the bundled Patchright + Docker images.
+
 ## Quick Start
 
 ### Install via plugin (no clone)

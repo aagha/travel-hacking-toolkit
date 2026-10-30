@@ -33,3 +33,7 @@
 - Tested both skills that require it. `google-flights`: real prices returned ($459 SFO-NRT one-way, Dec 5). `seatmaps`: form fields resolve as refs, matches the SKILL.md flow.
 - Reusable option if a real login is ever needed: `agent-browser --profile Default` (close Chrome first, since the profile locks) or `--remote-debugging-port` + `agent-browser connect <port>`.
 - Not installed by choice: the 5 stealth skills (Amex, Chase, AA, Southwest, VRBO) need Patchright + Docker, which agent-browser cannot replace.
+
+### ~13:05 -- pi setup written into README, agent-browser added to the KB
+- Added a `## Running this with pi` section to `README.md`: the two `.pi/` files, the skills path fix, the `agent-browser` requirement, and the headless-versus-`--profile Default` note. README is upstream-tracked, so this is another local-only commit and the next `git pull` may conflict on it.
+- KB: new `agent-browser` entry under `### Browser Automation` marked `#installed`, plus a Quick Actions row and a domain-index mention. Approved before writing.
