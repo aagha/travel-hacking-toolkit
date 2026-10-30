@@ -26,3 +26,10 @@
 - `.pi/mcp.json` added: skiplagged, kiwi, trivago, ferryhopper (HTTP), airbnb (npx stdio). All 5 connect, 23 tools, exposed through codemode so they cost little context. LiteAPI left out, needs a key.
 - Verified Seats Aero: `GET /partnerapi/routes?source=united` returns 200 with the key already exported in `~/.bashrc`.
 - Limit: 10 skills call `agent-browser`, which is not installed. 7 are Docker-based and need site logins. `.pi/` is gitignored here, so this wiring is local to each machine and must be redone on X1.
+
+### ~12:45 -- agent-browser installed, pointed at system Chrome
+- `npm i -g agent-browser` (v0.41.0, vercel-labs). It **auto-detected** Google Chrome 156 at `/usr/bin/google-chrome` and its profile at `~/.config/google-chrome`, so `agent-browser install` (the ~200MB Chromium download) is not needed and `AGENT_BROWSER_EXECUTABLE_PATH` is not needed either.
+- `agent-browser doctor`: 9 pass, 0 warn, 0 fail; headless launch in 1.46s.
+- Tested both skills that require it. `google-flights`: real prices returned ($459 SFO-NRT one-way, Dec 5). `seatmaps`: form fields resolve as refs, matches the SKILL.md flow.
+- Reusable option if a real login is ever needed: `agent-browser --profile Default` (close Chrome first, since the profile locks) or `--remote-debugging-port` + `agent-browser connect <port>`.
+- Not installed by choice: the 5 stealth skills (Amex, Chase, AA, Southwest, VRBO) need Patchright + Docker, which agent-browser cannot replace.
