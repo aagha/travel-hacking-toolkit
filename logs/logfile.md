@@ -55,3 +55,10 @@
 - Confirmed on the Partner API that `only_direct_flights=true` works on this Pro key (7 rows -> 4, dropping the connecting Alaska, American and Qantas space). The direct filter is a schema parameter, not a separately sold feature; the API key itself is the Pro entitlement.
 - Website login through a fresh `--profile` agent-browser session hit a Cloudflare block on seats.aero/login. Fingerprint block, not an IP ban: plain `curl` to seats.aero returned 200 at the same time and the API answered 200. The 54M profile was moved to `.archive/agent-browser-profile-seats-20261030`. Rule adopted: the Partner API is the only way to touch seats.aero from here.
 - `POST /partnerapi/live` is refused for a Pro key ("requires a commercial agreement"), so same-day award data is always cached, 3h to 2d old in this session's results.
+
+### ~17:05 -- `.env` sync documented; decision to leave secrets travelling
+- Found that `.gitignore` gives no protection on the sync path: `PRUNE_RSYNC` in `scripts/sync-lib.sh` excludes `node_modules/`, `.git/`, `.venv*`, `.next/`, `__pycache__/`, `.pytest_cache/` and five named paths, but not `.env`. rsync does not read `.gitignore`.
+- Verified on the peer: `projects/travel/.env` is present on X1 with the same sha256 (`230154c9b1dc`) and the same mtime (2026-07-21 21:38) as here. It has been syncing since July. Ten `.env` files sit inside the synced tree.
+- Decision (Aurangzeb, 2026-10-30): leave it. Secrets in `.env` travel to both machines by design; the alternative costs a per-machine key setup plus hand-deleting the peer's copies, since deletions never propagate.
+- `README.md` corrected: the old "API keys are per machine" line was true only for shell-rc exports. It now separates the two cases -- `.env` syncs, newest mtime wins, no conflict prompt; `~/.bashrc` exports do not sync.
+- Live risk recorded, not fixed: editing `.env` on one machine then syncing from the other overwrites it silently.

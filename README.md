@@ -26,8 +26,14 @@ The plugin install commands below are Claude Code and Codex only. pi is wired by
 
 **What does not travel between machines.** The `.pi/` files, `skills/` and `README.md` arrive by rsync with the rest of the workspace. A global `npm i -g` does not, so `agent-browser` must be installed on each machine. Neither do Docker images, `pip install` results, or shell-rc exports.
 
-**API keys are per machine.** `SEATS_AERO_API_KEY` (Pro plan) is required for `seats-aero`; without it, award search fails and only the cash-fare MCP servers work. Also read from the environment when present: `DUFFEL_API_KEY_LIVE`, `IGNAV_API_KEY`, `AWARDWALLET_API_KEY` + `AWARDWALLET_USER_ID`, `SERPAPI_API_KEY`, `RAPIDAPI_KEY`, `LITEAPI_API_KEY`. Each is exported in a shell rc, so it is absent on a fresh machine until set there.
+**API keys: `.env` travels, shell-rc exports do not.** `SEATS_AERO_API_KEY` (Pro plan) is required for `seats-aero`; without it, award search fails and only the cash-fare MCP servers work. Also read from the environment when present: `DUFFEL_API_KEY_LIVE`, `IGNAV_API_KEY`, `AWARDWALLET_API_KEY` + `AWARDWALLET_USER_ID`, `SERPAPI_API_KEY`, `RAPIDAPI_KEY`, `LITEAPI_API_KEY`.
 
+There are two places a key can live, and they behave differently between machines:
+
+- **This project's `.env` is synced.** It is gitignored but **not** excluded from rsync, so `projects/travel/.env` reaches both machines and comes back the other way, newest mtime wins. Verified 2026-10-30: identical sha256 on WSL and X1. Practically, a key set here needs no per-machine step. The cost is that the file's secrets exist in plaintext on both boxes and a newer copy on the other machine overwrites yours with no conflict prompt.
+- **A shell-rc export (`~/.bashrc`, `~/.zshrc`) is not synced** and is absent on a fresh machine until set there. That is where the per-machine setup applies.
+
+So do not put a secret in `.env` expecting it to stay on one machine, and do not rely on a `.bashrc` export existing on the other one. This project uses `.env`; keep the file's permissions tight and treat a copied `.env` as a credential.
 ### Verify
 
 ```bash
