@@ -6,6 +6,20 @@ from unittest.mock import patch, MagicMock, ANY
 
 import monitor_biz_london as mbl
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def never_touch_the_real_crontab(monkeypatch):
+    """2026-12-06: main() calls schedule_next(), which installs or removes a real
+    crontab line. Running the suite therefore edited the user's crontab, twice
+    adding a line that ran pytest every 8 hours. The tests must never reach it."""
+    calls = []
+    monkeypatch.setattr(mbl, "install_cron", lambda: calls.append("install"))
+    monkeypatch.setattr(mbl, "remove_cron", lambda: calls.append("remove"))
+    return calls
+
+
 SAMPLE_AWARD = {
     "Date": "2026-09-04",
     "Route": {"OriginAirport": "SFO", "DestinationAirport": "LHR"},
@@ -161,3 +175,15 @@ def test_email_subject_format():
     assert "LHR" in subject
     assert "70000" in subject
     assert "6" in subject
+
+
+def test_missing_api_key_is_a_failure_not_a_silent_success(tmp_path, monkeypatch):
+    """The cron line sourced .env without exporting it, so the key never reached
+    Python and every run exited 0 having done nothing. A job that cannot run at
+    all must exit non-zero so cron-run.sh records and alerts it."""
+    monkeypatch.delenv("SEATS_AERO_API_KEY", raising=False)
+    state_file = str(tmp_path / "state.json")
+    log_file = str(tmp_path / "log.txt")
+    rc = mbl.main(run_number=1, total_runs=9, state_path=state_file,
+                  log_path=log_file, api_key=None, email_cfg={}, no_schedule=True)
+    assert rc == 1

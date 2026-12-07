@@ -152,10 +152,15 @@ def crontab_entries():
 
 
 def install_cron():
-    script = os.path.abspath(sys.argv[0])
+    # __file__, not sys.argv[0]: under pytest argv[0] is pytest's own __main__.py,
+    # and running the test suite installed a cron line that ran pytest every 8h.
+    script = os.path.abspath(__file__)
     cwd = os.getcwd()
-    cron_line = (f"0 */8 * * * cd {cwd} && . {cwd}/.env && python3 {script} --cron"
-                 f" 2>&1 | logger -t {CRON_ID}")
+    # set -a: a plain assignment in a sourced file is a shell variable, not an
+    # exported one, so without it python never sees the key. Found 2026-12-06:
+    # every cron run logged "SEATS_AERO_API_KEY not set" and still exited 0.
+    cron_line = (f"0 */8 * * * cd {cwd} && set -a && . {cwd}/.env && set +a && "
+                 f"python3 {script} --cron 2>&1")
     lines = crontab_entries() + [f"# {CRON_ID}", cron_line]
     proc = subprocess.run(["crontab"], input="\n".join(lines) + "\n",
                           text=True, capture_output=True)
@@ -216,7 +221,7 @@ def main(run_number, total_runs, state_path=None, log_path=None, api_key=None, e
     if not api_key:
         logging.error("SEATS_AERO_API_KEY not set")
         print("ERROR: SEATS_AERO_API_KEY not set")
-        return
+        return 1
 
     if email_cfg is None:
         email_cfg = load_email_cfg(EMAIL_CFG)
@@ -257,7 +262,7 @@ if __name__ == "__main__":
         if run > total:
             remove_cron()
             sys.exit(0)
-        main(run, total, no_schedule=True)
+        sys.exit(main(run, total, no_schedule=True) or 0)
     elif len(sys.argv) >= 3:
         main(int(sys.argv[1]), int(sys.argv[2]))
     else:
